@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bonus Creator</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0b0f;
+    --surface: #111318;
+    --surface2: #181b22;
+    --border: #1e222d;
+    --border-active: #3a7bd5;
+    --accent: #3a7bd5;
+    --accent2: #00d4aa;
+    --text: #e8eaf0;
+    --muted: #5a6070;
+    --label: #8892a4;
+    --danger: #e05252;
+    --success: #00d4aa;
+    --mono: 'JetBrains Mono', monospace;
+    --sans: 'Syne', sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    min-height: 100vh;
+    padding: 0;
+  }
+
+  /* Header */
+  .header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 20px 32px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .header-icon {
+    width: 36px; height: 36px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+  }
+  .header h1 {
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: var(--text);
+  }
+  .header .badge {
+    margin-left: auto;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    padding: 4px 10px;
+    border-radius: 4px;
+  }
+
+  /* Webhook bar */
+  .webhook-bar {
+    background: var(--surface2);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 32px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .webhook-bar label {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    white-space: nowrap;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+  .webhook-bar input {
+    flex: 1;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px 12px;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--label);
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .webhook-bar input:focus { border-color: var(--border-active); color: var(--text); }
+
+  /* Main layout */
+  .main {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 32px;
+  }
+
+  /* Section */
+  .section {
+    margin-bottom: 32px;
+  }
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 16px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  .section-num {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--accent);
+    background: rgba(58,123,213,0.12);
+    border: 1px solid rgba(58,123,213,0.25);
+    padding: 2px 7px;
+    border-radius: 3px;
+    letter-spacing: 0.08em;
+  }
+  .section-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--label);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+
+  /* Grid */
+  .grid { display: grid; gap: 12px; }
+  .grid-2 { grid-template-columns: 1fr 1fr; }
+  .grid-3 { grid-template-columns: 1fr 1fr 1fr; }
+  .grid-4 { grid-template-columns: 1fr 1fr 1fr 1fr; }
+  @media (max-width: 768px) {
+    .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+  }
+
+  /* Field */
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  .field.span-2 { grid-column: span 2; }
+  .field.span-3 { grid-column: span 3; }
+  .field.span-4 { grid-column: span 4; }
+
+  .field label {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--label);
+    letter-spacing: 0.04em;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .field label .hint {
+    font-size: 10px;
+    color: var(--muted);
+    font-weight: 400;
+  }
+  .req { color: var(--danger); }
+
+  input[type="text"],
+  input[type="number"],
+  input[type="date"],
+  select,
+  textarea {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 9px 12px;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.2s, background 0.2s;
+    width: 100%;
+    -webkit-appearance: none;
+  }
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--border-active);
+    background: #13161e;
+  }
+  input::placeholder, textarea::placeholder { color: var(--muted); }
+  select { cursor: pointer; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%235a6070' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; padding-right: 32px; }
+  select option { background: #181b22; }
+  textarea { resize: vertical; min-height: 80px; }
+
+  /* Multi-select chips */
+  .chips-container {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    transition: border-color 0.2s;
+    cursor: default;
+  }
+  .chips-container:focus-within { border-color: var(--border-active); }
+  .chip {
+    padding: 4px 10px;
+    border-radius: 4px;
+    font-family: var(--mono);
+    font-size: 11px;
+    cursor: pointer;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    transition: all 0.15s;
+    user-select: none;
+  }
+  .chip:hover { border-color: var(--accent); color: var(--accent); }
+  .chip.selected { background: rgba(58,123,213,0.15); border-color: var(--accent); color: var(--accent); }
+  .chip.chip-green.selected { background: rgba(0,212,170,0.12); border-color: var(--accent2); color: var(--accent2); }
+
+  /* Checkbox toggle */
+  .toggle-wrap { display: flex; align-items: center; gap: 10px; padding: 9px 12px; background: var(--surface2); border: 1px solid var(--border); border-radius: 6px; cursor: pointer; transition: border-color 0.2s; }
+  .toggle-wrap:hover { border-color: var(--accent); }
+  .toggle-wrap input { display: none; }
+  .toggle-track {
+    width: 32px; height: 18px;
+    background: var(--border);
+    border-radius: 9px;
+    position: relative;
+    flex-shrink: 0;
+    transition: background 0.2s;
+  }
+  .toggle-track::after {
+    content: '';
+    position: absolute;
+    width: 12px; height: 12px;
+    background: var(--muted);
+    border-radius: 50%;
+    top: 3px; left: 3px;
+    transition: left 0.2s, background 0.2s;
+  }
+  input:checked + .toggle-track { background: rgba(58,123,213,0.3); }
+  input:checked + .toggle-track::after { left: 17px; background: var(--accent); }
+  .toggle-label { font-family: var(--mono); font-size: 12px; color: var(--label); }
+
+  /* Days of week */
+  .days-wrap { display: flex; gap: 6px; flex-wrap: wrap; }
+  .day-btn {
+    width: 40px; height: 34px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.15s;
+    display: flex; align-items: center; justify-content: center;
+    user-select: none;
+  }
+  .day-btn:hover { border-color: var(--accent2); color: var(--accent2); }
+  .day-btn.active { background: rgba(0,212,170,0.12); border-color: var(--accent2); color: var(--accent2); }
+
+  /* Submit */
+  .submit-bar {
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    padding: 20px 32px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    position: sticky;
+    bottom: 0;
+  }
+  .btn-submit {
+    background: linear-gradient(135deg, var(--accent), #2563c0);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 12px 32px;
+    font-family: var(--sans);
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: opacity 0.2s, transform 0.1s;
+    letter-spacing: 0.04em;
+  }
+  .btn-submit:hover { opacity: 0.9; }
+  .btn-submit:active { transform: scale(0.98); }
+  .btn-submit:disabled { opacity: 0.4; cursor: not-allowed; }
+  .btn-reset {
+    background: transparent;
+    color: var(--muted);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 20px;
+    font-family: var(--sans);
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-reset:hover { border-color: var(--danger); color: var(--danger); }
+
+  .status-msg {
+    font-family: var(--mono);
+    font-size: 12px;
+    margin-left: auto;
+    padding: 8px 14px;
+    border-radius: 6px;
+    display: none;
+  }
+  .status-msg.show { display: block; }
+  .status-msg.ok { background: rgba(0,212,170,0.1); border: 1px solid var(--accent2); color: var(--accent2); }
+  .status-msg.err { background: rgba(224,82,82,0.1); border: 1px solid var(--danger); color: var(--danger); }
+  .status-msg.loading { background: rgba(58,123,213,0.1); border: 1px solid var(--accent); color: var(--accent); }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-icon">🎁</div>
+  <h1>Bonus Creator</h1>
+  <div class="badge">INTERNAL TOOL v1.0</div>
+</div>
+
+<div class="webhook-bar">
+  <label>WEBHOOK URL</label>
+  <input type="text" id="webhookUrl" placeholder="https://hooks.make.com/... или Apps Script URL" />
+</div>
+
+<div class="main">
+
+  <!-- SECTION 1: BASE -->
+  <div class="section">
+    <div class="section-header">
+      <span class="section-num">01</span>
+      <span class="section-title">Базовые параметры</span>
+    </div>
+    <div class="grid grid-3" style="margin-bottom:12px">
+      <div class="field">
+        <label>Bonus name for USER <span class="req">*</span></label>
+        <input type="text" id="bonusName" placeholder="Название для игрока" />
+      </div>
+      <div class="field">
+        <label>UX Type <span class="req">*</span> <span class="hint">тип бонуса</span></label>
+        <select id="uxType">
+          <option value="">— выбрать —</option>
+          <option>Deposit %</option>
+          <option>Deposit Cash</option>
+          <option>Deposit FS</option>
+          <option>Deposit % + FS</option>
+          <option>Deposit Cash + FS</option>
+          <option>Subscribe FS</option>
+          <option>Subscribe Cash</option>
+          <option>Deposit amount %</option>
+          <option>Deposit amount Cash</option>
+          <option>Deposit amount FS</option>
+          <option>Deposit amount % + FS</option>
+          <option>Lootbox</option>
+          <option>Lootbox on deposit</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Tag <span class="hint">через запятую без пробелов</span></label>
+        <input type="text" id="tag" placeholder="vip,cashback,new" />
+      </div>
+    </div>
+    <div class="grid grid-4">
+      <div class="field">
+        <label>Date Open <span class="req">*</span></label>
+        <input type="date" id="dateOpen" />
+      </div>
+      <div class="field">
+        <label>Valid to <span class="req">*</span></label>
+        <input type="date" id="validTo" />
+      </div>
+      <div class="field">
+        <label>Display In Catalog</label>
+        <label class="toggle-wrap">
+          <input type="checkbox" id="displayCatalog" />
+          <span class="toggle-track"></span>
+          <span class="toggle-label">Видно игроку</span>
+        </label>
+      </div>
+      <div class="field">
+        <label>GEO</label>
+        <input type="text" id="geo" placeholder="UA, RU, KZ..." />
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 2: REPEAT -->
+  <div class="section">
+    <div class="section-header">
+      <span class="section-num">02</span>
+      <span class="section-title">Периодичность</span>
+    </div>
+    <div class="grid grid-3" style="margin-bottom:12px">
+      <div class="field">
+        <label>Repeats <span class="req">*</span></label>
+        <select id="repeats">
+          <option value="">— выбрать —</option>
+          <option>One time</option>
+          <option>After end</option>
+          <option>Daily</option>
+          <option>Weekly</option>
+          <option>Weekly from monday</option>
+          <option>Monthly</option>
+          <option>Monthly from 1st day</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Number of repeats</label>
+        <input type="number" id="numRepeats" placeholder="0 = безлимит" min="0" />
+      </div>
+      <div class="field">
+        <label>Task</label>
+        <input type="text" id="task" placeholder="Описание задачи" />
+      </div>
+    </div>
+    <div class="field">
+      <label>Day of the week <span class="hint">дни активации</span></label>
+      <div class="days-wrap" id="daysWrap">
+        <div class="day-btn" data-day="Mon">Пн</div>
+        <div class="day-btn" data-day="Tue">Вт</div>
+        <div class="day-btn" data-day="Wed">Ср</div>
+        <div class="day-btn" data-day="Thu">Чт</div>
+        <div class="day-btn" data-day="Fri">Пт</div>
+        <div class="day-btn" data-day="Sat">Сб</div>
+        <div class="day-btn" data-day="Sun">Вс</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 3: BONUS AMOUNTS -->
+  <div class="section">
+    <div class="section-header">
+      <span class="section-num">03</span>
+      <span class="section-title">Суммы и условия бонуса</span>
+    </div>
+    <div class="grid grid-4">
+      <div class="field">
+        <label>FS <span class="hint">кол-во фриспинов</span></label>
+        <input type="number" id="fs" placeholder="0" min="0" />
+      </div>
+      <div class="field">
+        <label>€ Bonus <span class="hint">точная сумма EUR</span></label>
+        <input type="number" id="bonusEur" placeholder="0.00" step="0.01" />
+      </div>
+      <div class="field">
+        <label>% for Dep</label>
+        <input type="number" id="pctDep" placeholder="100" min="0" max="1000" />
+      </div>
+      <div class="field">
+        <label>MIN Dep (EUR) <span class="hint">лесенка: через /</span></label>
+        <input type="text" id="minDep" placeholder="10/20/50" />
+      </div>
+      <div class="field">
+        <label>MAX SUM Dep (EUR)</label>
+        <input type="number" id="maxSumDep" placeholder="0" step="0.01" />
+      </div>
+      <div class="field">
+        <label>MAX BONUS (EUR)</label>
+        <input type="number" id="maxBonus" placeholder="0" step="0.01" />
+      </div>
+      <div class="field">
+        <label>Max WIN X <span class="hint">множитель</span></label>
+        <input type="number" id="maxWinX" placeholder="0" />
+      </div>
+      <div class="field">
+        <label>MAX Bet (EUR)</label>
+        <input type="number" id="maxBet" placeholder="0" step="0.01" />
+      </div>
+      <div class="field">
+        <label>Max WIN (EUR)</label>
+        <input type="number" id="maxWinEur" placeholder="0" step="0.01" />
+      </div>
+      <div class="field">
+        <label>Expire <span class="hint">срок на отыгрыш</span></label>
+        <input type="text" id="expire" placeholder="7d / 24h" />
+      </div>
+      <div class="field">
+        <label>Wager</label>
+        <input type="number" id="wager" placeholder="30" min="0" />
+      </div>
+      <div class="field">
+        <label>% лутбокс <span class="hint">% выпадения</span></label>
+        <input type="number" id="lootboxPct" placeholder="0" min="0" max="100" />
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 4: FS DETAILS -->
+  <div class="section">
+    <div class="section-header">
+      <span class="section-num">04</span>
+      <span class="section-title">Параметры фриспинов</span>
+    </div>
+    <div class="grid grid-3" style="margin-bottom:12px">
+      <div class="field">
+        <label>Level FS <span class="hint">уровень ставки</span></label>
+        <input type="text" id="levelFs" placeholder="1" />
+      </div>
+      <div class="field">
+        <label>Bet RUB</label>
+        <input type="number" id="betRub" placeholder="0" step="0.01" />
+      </div>
+      <div class="field">
+        <label>Game for FS <span class="hint">через / без пробелов</span></label>
+        <input type="text" id="gameFs" placeholder="Gates of Olympus/Book of Dead" />
+      </div>
+    </div>
+    <div class="field">
+      <label>Provider FS <span class="hint">выбрать все нужные</span></label>
+      <div class="chips-container" id="providerChips">
+        <div class="chip chip-green" data-val="Pragmatic Play">Pragmatic Play</div>
+        <div class="chip chip-green" data-val="Devxpress">Devxpress</div>
+        <div class="chip chip-green" data-val="BGaming">BGaming</div>
+        <div class="chip chip-green" data-val="3 Oaks Gaming">3 Oaks Gaming</div>
+        <div class="chip chip-green" data-val="Amatic">Amatic</div>
+        <div class="chip chip-green" data-val="Amusnet">Amusnet</div>
+        <div class="chip chip-green" data-val="Belatra">Belatra</div>
+        <div class="chip chip-green" data-val="BetSoft">BetSoft</div>
+        <div class="chip chip-green" data-val="Big Time Gaming">Big Time Gaming</div>
+        <div class="chip chip-green" data-val="Endorphina">Endorphina</div>
+        <div class="chip chip-green" data-val="HacksawGaming">HacksawGaming</div>
+        <div class="chip chip-green" data-val="ISoftBet">ISoftBet</div>
+        <div class="chip chip-green" data-val="NetEnt">NetEnt</div>
+        <div class="chip chip-green" data-val="Play'n GO">Play'n GO</div>
+        <div class="chip chip-green" data-val="Red Tiger">Red Tiger</div>
+        <div class="chip chip-green" data-val="Yggdrasil">Yggdrasil</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 5: WAGERING -->
+  <div class="section">
+    <div class="section-header">
+      <span class="section-num">05</span>
+      <span class="section-title">Wagering Balance & Payments</span>
+    </div>
+    <div class="grid grid-2">
+      <div class="field">
+        <label>Wagering balance <span class="hint">выбрать нужные</span></label>
+        <div class="chips-container" id="wageringChips">
+          <div class="chip" data-val="Real -> Bonus">Real → Bonus</div>
+          <div class="chip" data-val="Only Real">Only Real</div>
+          <div class="chip" data-val="Real - Bonus (NSB)">Real - Bonus (NSB)</div>
+        </div>
+      </div>
+      <div class="field">
+        <label>Payment System Providers</label>
+        <input type="text" id="paymentProviders" placeholder="Visa, Mastercard, crypto..." />
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 6: EXTRA -->
+  <div class="section">
+    <div class="section-header">
+      <span class="section-num">06</span>
+      <span class="section-title">Дополнительно</span>
+    </div>
+    <div class="grid grid-2" style="margin-bottom:12px">
+      <div class="field">
+        <label>Promo codes</label>
+        <input type="text" id="promoCodes" placeholder="CODE1, CODE2..." />
+      </div>
+      <div class="field">
+        <label>Operator <span class="hint">кто выдаёт</span></label>
+        <input type="text" id="operator" placeholder="Имя оператора" />
+      </div>
+    </div>
+    <div class="grid grid-1">
+      <div class="field">
+        <label>Description</label>
+        <textarea id="description" placeholder="Полное описание бонуса / ПРИМЕЧАНИЯ / альтернативные валюты..."></textarea>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /main -->
+
+<div class="submit-bar">
+  <button class="btn-submit" id="submitBtn" onclick="submitForm()">Отправить бонус →</button>
+  <button class="btn-reset" onclick="resetForm()">Сбросить</button>
+  <div class="status-msg" id="statusMsg"></div>
+</div>
+
+<script>
+  // Days toggle
+  document.querySelectorAll('.day-btn').forEach(btn => {
+    btn.addEventListener('click', () => btn.classList.toggle('active'));
+  });
+
+  // Chips toggle
+  document.querySelectorAll('.chip').forEach(chip => {
+    chip.addEventListener('click', () => chip.classList.toggle('selected'));
+  });
+
+  function getSelectedChips(containerId) {
+    return Array.from(document.querySelectorAll(`#${containerId} .chip.selected`))
+      .map(c => c.dataset.val).join(', ');
+  }
+
+  function getSelectedDays() {
+    return Array.from(document.querySelectorAll('.day-btn.active'))
+      .map(d => d.dataset.day).join(', ');
+  }
+
+  function setStatus(msg, type) {
+    const el = document.getElementById('statusMsg');
+    el.textContent = msg;
+    el.className = 'status-msg show ' + type;
+  }
+
+  function resetForm() {
+    document.querySelectorAll('input:not(#webhookUrl), select, textarea').forEach(el => {
+      if (el.type === 'checkbox') el.checked = false;
+      else el.value = '';
+    });
+    document.querySelectorAll('.chip.selected').forEach(c => c.classList.remove('selected'));
+    document.querySelectorAll('.day-btn.active').forEach(d => d.classList.remove('active'));
+    document.getElementById('statusMsg').className = 'status-msg';
+  }
+
+  async function submitForm() {
+    const webhookUrl = document.getElementById('webhookUrl').value.trim();
+    if (!webhookUrl) { setStatus('⚠ Укажи webhook URL', 'err'); return; }
+
+    const bonusName = document.getElementById('bonusName').value.trim();
+    const uxType = document.getElementById('uxType').value;
+    if (!bonusName || !uxType) { setStatus('⚠ Заполни обязательные поля', 'err'); return; }
+
+    const payload = {
+      bonus_name: bonusName,
+      ux_type: uxType,
+      tag: document.getElementById('tag').value.trim(),
+      date_open: document.getElementById('dateOpen').value,
+      valid_to: document.getElementById('validTo').value,
+      display_in_catalog: document.getElementById('displayCatalog').checked,
+      geo: document.getElementById('geo').value.trim(),
+      repeats: document.getElementById('repeats').value,
+      number_of_repeats: document.getElementById('numRepeats').value,
+      task: document.getElementById('task').value.trim(),
+      day_of_week: getSelectedDays(),
+      fs: document.getElementById('fs').value,
+      bonus_eur: document.getElementById('bonusEur').value,
+      pct_dep: document.getElementById('pctDep').value,
+      min_dep_eur: document.getElementById('minDep').value.trim(),
+      max_sum_dep_eur: document.getElementById('maxSumDep').value,
+      max_bonus_eur: document.getElementById('maxBonus').value,
+      max_win_x: document.getElementById('maxWinX').value,
+      max_bet_eur: document.getElementById('maxBet').value,
+      max_win_eur: document.getElementById('maxWinEur').value,
+      expire: document.getElementById('expire').value.trim(),
+      wager: document.getElementById('wager').value,
+      lootbox_pct: document.getElementById('lootboxPct').value,
+      level_fs: document.getElementById('levelFs').value.trim(),
+      bet_rub: document.getElementById('betRub').value,
+      game_for_fs: document.getElementById('gameFs').value.trim(),
+      provider_fs: getSelectedChips('providerChips'),
+      wagering_balance: getSelectedChips('wageringChips'),
+      payment_providers: document.getElementById('paymentProviders').value.trim(),
+      promo_codes: document.getElementById('promoCodes').value.trim(),
+      operator: document.getElementById('operator').value.trim(),
+      description: document.getElementById('description').value.trim(),
+      created_at: new Date().toISOString()
+    };
+
+    setStatus('⏳ Отправка...', 'loading');
+    document.getElementById('submitBtn').disabled = true;
+
+    try {
+      const resp = await fetch(webhookUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      if (resp.ok) {
+        setStatus('✓ Бонус успешно отправлен', 'ok');
+        setTimeout(() => resetForm(), 2000);
+      } else {
+        setStatus(`✗ Ошибка: HTTP ${resp.status}`, 'err');
+      }
+    } catch (e) {
+      setStatus('✗ Ошибка соединения', 'err');
+    }
+    document.getElementById('submitBtn').disabled = false;
+  }
+</script>
+</body>
+</html>
